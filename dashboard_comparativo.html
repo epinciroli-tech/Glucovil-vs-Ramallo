@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparativa RR.HH. — Glucovil vs Ramallo | Mar–May 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:#0f1117;--card:#1a1d27;--border:#2e3350;
+    --gluc:#4f8ef7;--rama:#f79a4f;
+    --green:#4fcf8e;--red:#f7634f;--yellow:#f7c44f;--purple:#c44ff7;--teal:#4fd4cf;
+    --text:#e8eaf0;--muted:#8890aa;--radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;padding:20px;min-height:100vh;}
+
+  header{text-align:center;margin-bottom:24px;}
+  header h1{font-size:1.75rem;font-weight:700;}
+  header p{color:var(--muted);margin-top:5px;font-size:.9rem;}
+  .plantas{display:flex;gap:12px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
+  .planta-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 16px;border-radius:20px;font-size:.82rem;font-weight:700;}
+  .pb-gluc{background:rgba(79,142,247,.15);border:1px solid rgba(79,142,247,.35);color:var(--gluc);}
+  .pb-rama{background:rgba(247,154,79,.15);border:1px solid rgba(247,154,79,.35);color:var(--rama);}
+  .dot-lg{width:10px;height:10px;border-radius:50%;}
+
+  .tabs{display:flex;gap:7px;justify-content:center;margin-bottom:22px;flex-wrap:wrap;}
+  .tab{padding:8px 18px;border-radius:30px;border:1.5px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-size:.85rem;font-weight:600;transition:all .2s;}
+  .tab.active{background:var(--gluc);color:#fff;border-color:var(--gluc);}
+  .tab:hover:not(.active){border-color:var(--gluc);color:var(--text);}
+  .section{display:none;}.section.active{display:block;}
+
+  /* KPIs comparativos */
+  .cmp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:20px;}
+  .cmp-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+  .cmp-card .lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;}
+  .cmp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .cmp-row:last-child{margin-bottom:0;}
+  .cmp-plant{font-size:.82rem;font-weight:600;}
+  .cmp-val{font-size:1.5rem;font-weight:700;}
+  .cmp-bar-bg{background:#2e3350;border-radius:4px;height:6px;width:100%;margin-top:4px;}
+  .cmp-bar{height:6px;border-radius:4px;}
+  .winner{font-size:.68rem;padding:2px 8px;border-radius:10px;font-weight:700;}
+  .w-gluc{background:rgba(79,142,247,.2);color:var(--gluc);}
+  .w-rama{background:rgba(247,154,79,.2);color:var(--rama);}
+  .w-tie{background:rgba(79,207,142,.2);color:var(--green);}
+
+  .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:20px;}
+  .cc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+  .cc.wide{grid-column:1/-1;}
+  .cc h3{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px;}
+  .cw{position:relative;height:240px;}.cw.tall{height:300px;}.cw.sm{height:200px;}
+
+  .leg{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;}
+  .li{display:flex;align-items:center;gap:5px;font-size:.75rem;color:var(--muted);}
+  .lb{width:11px;height:11px;border-radius:3px;}
+
+  .tbl{width:100%;border-collapse:collapse;font-size:.83rem;}
+  .tbl th{text-align:left;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.6px;padding:7px 10px;border-bottom:1px solid var(--border);}
+  .tbl td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  .tbl tr:last-child td{border-bottom:none;}
+  .tbl tr:hover td{background:rgba(255,255,255,.03);}
+
+  .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:.7rem;font-weight:700;white-space:nowrap;}
+  .bok{background:rgba(79,207,142,.18);color:var(--green);}
+  .bwrn{background:rgba(247,196,79,.18);color:var(--yellow);}
+  .bred{background:rgba(247,99,79,.18);color:var(--red);}
+  .bgluc{background:rgba(79,142,247,.18);color:var(--gluc);}
+  .brama{background:rgba(247,154,79,.18);color:var(--rama);}
+
+  .nota{font-size:.76rem;color:var(--muted);background:rgba(79,142,247,.07);border:1px solid rgba(79,142,247,.18);border-radius:8px;padding:9px 13px;margin-bottom:16px;line-height:1.6;}
+  .nota strong{color:var(--gluc);}
+  .alert-green{background:rgba(79,207,142,.07);border:1px solid rgba(79,207,142,.2);border-radius:8px;padding:9px 13px;margin-bottom:16px;font-size:.76rem;color:var(--green);line-height:1.5;}
+  .alert-red{background:rgba(247,99,79,.07);border:1px solid rgba(247,99,79,.2);border-radius:8px;padding:9px 13px;margin-bottom:16px;font-size:.76rem;color:var(--red);line-height:1.5;}
+
+  .mbsel{display:flex;gap:7px;justify-content:flex-end;margin-bottom:12px;flex-wrap:wrap;}
+  .mb{padding:5px 13px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-size:.78rem;font-weight:600;transition:all .2s;}
+  .mb.active{background:var(--yellow);color:#111;border-color:var(--yellow);}
+
+  /* Termómetro comparativo */
+  .thermo{display:flex;flex-direction:column;gap:14px;}
+  .thermo-row{display:grid;grid-template-columns:110px 1fr 50px 1fr 110px;align-items:center;gap:8px;}
+  .thermo-lbl{font-size:.78rem;text-align:right;color:var(--muted);}
+  .thermo-lbl.right{text-align:left;}
+  .thermo-lbl.center{text-align:center;font-size:.7rem;color:var(--muted);font-weight:600;grid-column:3;}
+  .thermo-bar{height:20px;border-radius:4px;min-width:4px;}
+  .thermo-val{font-size:.85rem;font-weight:700;text-align:center;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📊 Comparativa RR.HH. — Glucovil vs Ramallo</h1>
+  <p>Marzo – Abril – Mayo 2026</p>
+  <div class="plantas">
+    <div class="planta-badge pb-gluc"><div class="dot-lg" style="background:var(--gluc)"></div>Glucovil — 4 empleados</div>
+    <div class="planta-badge pb-rama"><div class="dot-lg" style="background:var(--rama)"></div>Bunge Ramallo — 2 empleados</div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('resumen',this)">Resumen</div>
+  <div class="tab" onclick="showTab('ausentismo',this)">Ausentismo</div>
+  <div class="tab" onclick="showTab('puntualidad',this)">Puntualidad</div>
+  <div class="tab" onclick="showTab('horas',this)">Horas</div>
+  <div class="tab" onclick="showTab('evolucion',this)">Evolución</div>
+</div>
+
+<!-- ══════════ RESUMEN ══════════ -->
+<div id="resumen" class="section active">
+
+  <div class="nota">
+    <strong>⚠️ Nota metodológica:</strong> Glucovil tiene 4 empleados y Ramallo 2, por lo que los totales absolutos no son directamente comparables.
+    Los indicadores más útiles son los <strong>promedios por empleado</strong> y los <strong>porcentajes</strong>.
+  </div>
+
+  <div class="cmp-grid">
+
+    <div class="cmp-card">
+      <div class="lbl">🏥 Ausencias por salud/médico (total)</div>
+      <div class="cmp-row">
+        <span class="cmp-plant" style="color:var(--gluc)">Glucovil</span>
+        <div style="text-align:right"><span class="cmp-val" style="color:var(--red)">12</span> <span style="font-size:.75rem;color:var(--muted)">días</span></div>
+      </div>
+      <div class="cmp-bar-bg"><div class="cmp-bar" style="width:100%;background:var(--gluc)"></div></div>
+      <div class="cmp-row" style="margin-top:10px">
+        <span class="cmp-plant" style="color:var(--rama)">Ramallo</span>
+        <div style="text-align:right"><span class="cmp-val" style="color:var(--green)">0</span> <span style="font-size:.75rem;color:var(--muted)">días</span></div>
+      </div>
+      <div class="cmp-bar-bg"><div class="cmp-bar" style="width:2%;background:var(--rama)"></div></div>
+      <div style="margin-top:10px;text-align:right"><span class="winner w-rama">✓ Ramallo sin certificados</span></div>
+    </div>
+
+    <div class="cmp-card">
+      <div class="lbl">⏰ Tardanzas por empleado (promedio)</div>
+      <div class="cmp-row">
+        <span class="cmp-plant" style="color:var(--gluc)">Glucovil</span>
+        <div style="text-align:right"><span class="cmp-val" style="color:var(--red)">42.8</span> <span style="font-size:.75rem;color:var(--muted)">por empleado</span></div>
+      </div>
+      <div class="cmp-bar-bg"><div class="cmp-bar" style="width:100%;background:var(--gluc)"></div></div>
+      <div class="cmp-row" style="margin-top:10px">
+        <span class="cmp-plant" style="color:var(--rama)">Ramallo</span>
+        <div style="text-align:right"><span class="cmp-val" style="color:var(--green)">2.0</span> <span style="font-size:.75rem;color:var(--muted)">por empleado</span></div>
+      </div>
+      <div class="cmp-bar-bg"><div class="cmp-bar" style="width:5%;background:var(--rama)"></div></div>
+      <div style="margin-top:10px;text-align:right"><span class="winner w-rama">✓ Ramallo 21x más puntual</span></div>
+    </div>
+
+    <div class="cmp-card">
+      <div class="lbl">⏱ Hora promedio de entrada</div>
+      <div class="cmp-row">
+        <span class="cmp-plant" style="color:var(--gluc)">Glucovil</span>
+        <div style="text-align:right"><span class="cmp-val" style="color:var(--red)">08:21</span></div>
+      </div>
+      <div class="cmp-bar-bg"><div class="cmp-bar" style="width:100%;background:var(--gluc)"></div></div>
+      <div class="cmp-row" style="margin-top:10px">
+        <span class="cmp-plant" style="color:var(--rama)">Ramallo</span>
+        <div style="text-align:right"><span class="cmp-val" style="color:var(--green)">07:53</span></div>
+      </div>
+      <div class="cmp-bar-bg"><div class="cmp-bar" style="width:35%;background:var(--rama)"></div></div>
+      <div style="margin-top:10px;text-align:right"><span class="winner w-rama">✓ Ramallo 28 min antes</span></div>
+    </div>
+
+    <div class="cmp-card">
+      <div class="lbl">📅 Horas promedio por empleado/mes</div>
+      <div class="cmp-row">
+        <span class="cmp-plant" style="color:var(--gluc)">Glucovil</span>
+        <div style="text-align:right"><span class="cmp-val" style="color:var(--gluc)">142.7h</span></div>
+      </div>
+      <div class="cmp-bar-bg"><div class="cmp-bar" style="width:95%;background:var(--gluc)"></div></div>
+      <div class="cmp-row" style="margin-top:10px">
+        <span class="cmp-plant" style="color:var(--rama)">Ramallo</span>
+        <div style="text-align:right"><span class="cmp-val" style="color:var(--rama)">164.0h</span></div>
+      </div>
+      <div class="cmp-bar-bg"><div class="cmp-bar" style="width:100%;background:var(--rama)"></div></div>
+      <div style="margin-top:10px;text-align:right"><span class="winner w-rama">✓ Ramallo +21h por empleado/mes</span></div>
+    </div>
+
+  </div>
+
+  <div class="cc wide" style="margin-bottom:20px">
+    <h3>Tabla comparativa completa — por planta</h3>
+    <table class="tbl">
+      <tr><th>Indicador</th><th>Glucovil (4 emp.)</th><th>Ramallo (2 emp.)</th><th>Diferencia</th><th>Mejor</th></tr>
+      <tr>
+        <td>Ausencias totales (trimestre)</td>
+        <td>28 días</td><td>9 días</td>
+        <td>+19 Glucovil</td>
+        <td><span class="badge brama">Ramallo</span></td>
+      </tr>
+      <tr>
+        <td>Ausencias por salud/médico</td>
+        <td><strong style="color:var(--red)">12 días</strong></td>
+        <td><strong style="color:var(--green)">0 días</strong></td>
+        <td>12 días diferencia</td>
+        <td><span class="badge bok">Ramallo — 0 certificados</span></td>
+      </tr>
+      <tr>
+        <td>Vacaciones (días)</td>
+        <td>15 días (Sergio S.)</td><td>7 días (Leandro A.)</td>
+        <td>Ambas planificadas</td>
+        <td><span class="badge w-tie" style="background:rgba(79,207,142,.18);color:var(--green)">Comparable</span></td>
+      </tr>
+      <tr>
+        <td>Tardanzas totales</td>
+        <td><strong style="color:var(--red)">171</strong></td>
+        <td><strong style="color:var(--green)">4</strong></td>
+        <td>167 diferencia</td>
+        <td><span class="badge bok">Ramallo</span></td>
+      </tr>
+      <tr>
+        <td>Tardanzas / empleado / trimestre</td>
+        <td><strong style="color:var(--red)">42.8</strong></td>
+        <td><strong style="color:var(--green)">2.0</strong></td>
+        <td>21x más tardanzas en Glucovil</td>
+        <td><span class="badge bok">Ramallo</span></td>
+      </tr>
+      <tr>
+        <td>Entrada promedio</td>
+        <td><strong style="color:var(--red)">08:21</strong></td>
+        <td><strong style="color:var(--green)">07:53</strong></td>
+        <td>28 minutos de diferencia</td>
+        <td><span class="badge bok">Ramallo</span></td>
+      </tr>
+      <tr>
+        <td>Horas trabajadas totales</td>
+        <td>1712h</td><td>984h</td>
+        <td>+728h (más empleados)</td>
+        <td><span class="badge bwrn">No comparable directo</span></td>
+      </tr>
+      <tr>
+        <td>Horas por empleado/mes</td>
+        <td>142.7h</td><td><strong style="color:var(--green)">164.0h</strong></td>
+        <td>+21.3h por empleado</td>
+        <td><span class="badge bok">Ramallo</span></td>
+      </tr>
+      <tr>
+        <td>Mayo (ausencias + tardanzas)</td>
+        <td>0 aus / 60 tard</td>
+        <td><strong style="color:var(--green)">0 aus / 0 tard</strong></td>
+        <td>Mayo perfecto solo en Ramallo</td>
+        <td><span class="badge bok">Ramallo</span></td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ AUSENTISMO ══════════ -->
+<div id="ausentismo" class="section">
+
+  <div class="alert-red">
+    🏥 <strong>Diferencia clave — Certificados médicos:</strong> Glucovil registró 12 días de ausencia por salud/médico en el trimestre (con certificado). Ramallo registró 0. Esta diferencia ya fue señalada como un punto de atención — el comparativo confirma que no es una percepción sino un dato concreto.
+  </div>
+
+  <div class="cgrid">
+    <div class="cc wide">
+      <h3>Ausencias por salud/médico — comparativa mensual</h3>
+      <div class="leg">
+        <div class="li"><div class="lb" style="background:var(--gluc)"></div>Glucovil</div>
+        <div class="li"><div class="lb" style="background:var(--rama)"></div>Ramallo</div>
+      </div>
+      <div class="cw tall"><canvas id="c_sal_cmp"></canvas></div>
+    </div>
+    <div class="cc">
+      <h3>Total ausencias salud — 3 meses</h3>
+      <div class="cw sm"><canvas id="c_sal_pie"></canvas></div>
+    </div>
+    <div class="cc">
+      <h3>Vacaciones por planta</h3>
+      <div class="cw sm"><canvas id="c_vac_cmp"></canvas></div>
+    </div>
+  </div>
+
+  <div class="cc wide" style="margin-bottom:20px">
+    <h3>Detalle ausencias por salud — Glucovil (Ramallo: ninguna)</h3>
+    <table class="tbl">
+      <tr><th>Empleado</th><th>Mes</th><th>Días</th><th>Detalle</th></tr>
+      <tr><td>Felix Novillo</td><td>Marzo</td><td>2</td><td>Certificado odontológico (17-18/03)</td></tr>
+      <tr><td>Felix Novillo</td><td>Abril</td><td>1</td><td>Enfermedad con certificado (17/04)</td></tr>
+      <tr><td>Felix Novillo</td><td>Mayo</td><td>1</td><td>Odontólogo ingresa 11:25 con certificado (28/05)</td></tr>
+      <tr><td>Ignacio Barrio</td><td>Abril</td><td>1</td><td>Se retira por enfermedad — presentará certificado (27/04)</td></tr>
+      <tr><td>Nicolás Aguirre</td><td>Mayo</td><td>2</td><td>Ausencia por enfermedad (26-27/05)</td></tr>
+      <tr><td>Sergio Salomón</td><td>Marzo</td><td>2</td><td>Certificado médico 48hs (17-18/03)</td></tr>
+      <tr><td>Sergio Salomón</td><td>Abril</td><td>2</td><td>Ausencia por enfermedad (16-17/04)</td></tr>
+      <tr><td>Sergio Salomón</td><td>Abril</td><td>1</td><td>Turno oftalmólogo — retiro anticipado 15:00 (20/04)</td></tr>
+      <tr style="background:rgba(79,207,142,.04)"><td colspan="4" style="color:var(--green);font-weight:600;text-align:center">Ramallo — Leandro Arballo y Sergio Esquivel: 0 días de ausencia por salud en todo el trimestre</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ PUNTUALIDAD ══════════ -->
+<div id="puntualidad" class="section">
+
+  <div class="alert-red">
+    ⚠️ <strong>Brecha de puntualidad muy significativa:</strong> Glucovil promedia 42.8 tardanzas por empleado en el trimestre. Ramallo promedia 2.0 — todas con justificación documentada. La diferencia es de 21 veces. Glucovil tiene un patrón estructural de entradas tardías independiente del empleado.
+  </div>
+
+  <div class="cgrid">
+    <div class="cc wide">
+      <h3>Tardanzas totales por planta y mes</h3>
+      <div class="leg">
+        <div class="li"><div class="lb" style="background:var(--gluc)"></div>Glucovil (total 4 emp.)</div>
+        <div class="li"><div class="lb" style="background:var(--rama)"></div>Ramallo (total 2 emp.)</div>
+      </div>
+      <div class="cw tall"><canvas id="c_tard_cmp"></canvas></div>
+    </div>
+    <div class="cc">
+      <h3>Entrada promedio por planta y mes</h3>
+      <div class="cw"><canvas id="c_entrada_cmp"></canvas></div>
+    </div>
+    <div class="cc">
+      <h3>Tardanzas por empleado (promedio)</h3>
+      <div class="cw"><canvas id="c_tard_emp_cmp"></canvas></div>
+    </div>
+  </div>
+
+  <div class="cc wide" style="margin-bottom:20px">
+    <h3>% días con tardanza sobre días presentes — por planta</h3>
+    <div class="cw"><canvas id="c_pct_tard_cmp"></canvas></div>
+  </div>
+</div>
+
+<!-- ══════════ HORAS ══════════ -->
+<div id="horas" class="section">
+
+  <div class="alert-green">
+    ✅ <strong>Ramallo lidera en horas por empleado:</strong> A pesar de tener menos empleados, cada persona de Ramallo trabajó en promedio 21h más por mes que los de Glucovil — en parte explicado por las menores ausencias.
+  </div>
+
+  <div class="cgrid">
+    <div class="cc wide">
+      <h3>Horas promedio por empleado por mes — comparativa</h3>
+      <div class="leg">
+        <div class="li"><div class="lb" style="background:var(--gluc)"></div>Glucovil (prom. empleado)</div>
+        <div class="li"><div class="lb" style="background:var(--rama)"></div>Ramallo (prom. empleado)</div>
+      </div>
+      <div class="cw tall"><canvas id="c_horas_cmp"></canvas></div>
+    </div>
+    <div class="cc">
+      <h3>Horas totales por planta — 3 meses</h3>
+      <div class="cw"><canvas id="c_horas_total"></canvas></div>
+    </div>
+    <div class="cc">
+      <h3>Horas por empleado — trimestre completo</h3>
+      <div class="cw"><canvas id="c_horas_emp"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ EVOLUCIÓN ══════════ -->
+<div id="evolucion" class="section">
+  <div class="nota">
+    <strong>Tendencia trimestral:</strong> Ambas plantas mejoraron en mayo. En Glucovil, mayo fue el único mes sin ausencias. En Ramallo, mayo fue perfecto en todo — 0 ausencias y 0 tardanzas.
+  </div>
+
+  <div class="cgrid">
+    <div class="cc wide">
+      <h3>Evolución tardanzas/empleado — mes a mes</h3>
+      <div class="cw tall"><canvas id="c_evo_tard"></canvas></div>
+    </div>
+    <div class="cc wide">
+      <h3>Evolución ausencias por salud — mes a mes</h3>
+      <div class="cw"><canvas id="c_evo_sal"></canvas></div>
+    </div>
+    <div class="cc wide">
+      <h3>Evolución horas promedio/empleado — mes a mes</h3>
+      <div class="cw"><canvas id="c_evo_horas"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const MESES = ["Marzo","Abril","Mayo"];
+
+// ── DATOS GLUCOVIL ────────────────────────────────────────────
+const G = {
+  sal:   { marzo:4, abril:5, mayo:3 },       // total días salud/médico
+  vac:   { marzo:8, abril:7, mayo:0 },
+  tard:  { marzo:62, abril:69, mayo:60 },    // suma 4 empleados
+  emp:   4,
+  horas: { marzo:511.1, abril:546.7, mayo:620.5 }, // suma
+  avgEnt:{ marzo:500, abril:506, mayo:495 }, // promedio 4 emp en minutos
+};
+
+// ── DATOS RAMALLO ─────────────────────────────────────────────
+const R = {
+  sal:   { marzo:0, abril:0, mayo:0 },
+  vac:   { marzo:2, abril:5, mayo:0 },
+  tard:  { marzo:2, abril:2, mayo:0 },
+  emp:   2,
+  horas: { marzo:321.0, abril:317.6, mayo:346.3 },
+  avgEnt:{ marzo:472, abril:479, mayo:476 },
+};
+
+// Horas por empleado/mes
+const G_hpm = MESES.map((_,i)=>{ const m=["marzo","abril","mayo"][i]; return +(G.horas[m]/G.emp).toFixed(1); });
+const R_hpm = MESES.map((_,i)=>{ const m=["marzo","abril","mayo"][i]; return +(R.horas[m]/R.emp).toFixed(1); });
+const G_tpm = MESES.map((_,i)=>{ const m=["marzo","abril","mayo"][i]; return +(G.tard[m]/G.emp).toFixed(1); });
+const R_tpm = MESES.map((_,i)=>{ const m=["marzo","abril","mayo"][i]; return +(R.tard[m]/R.emp).toFixed(1); });
+const G_pct = MESES.map((_,i)=>{ const m=["marzo","abril","mayo"][i]; return Math.round(G.tard[m]/(G.emp*[20,21,18][i])*100); });
+const R_pct = MESES.map((_,i)=>{ const m=["marzo","abril","mayo"][i]; return Math.round(R.tard[m]/(R.emp*[19,19,19][i])*100); });
+
+// ── Helpers ───────────────────────────────────────────────────
+const gc = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{ legend:{ labels:{ color:"#8890aa", font:{size:10} } } },
+  scales:{ x:{ticks:{color:"#8890aa"},grid:{color:"#2e3350"}}, y:{ticks:{color:"#8890aa"},grid:{color:"#2e3350"}} }
+};
+function bar(id, labels, ds, stacked=false, yEx={}) {
+  return new Chart(id,{ type:"bar", data:{labels,datasets:ds},
+    options:{...gc, scales:{ x:{...gc.scales.x,stacked}, y:{...gc.scales.y,stacked,...yEx} }}
+  });
+}
+function line(id, labels, ds) {
+  return new Chart(id,{ type:"line", data:{labels,datasets:ds},
+    options:{...gc, elements:{line:{tension:.4}}}
+  });
+}
+function hm(m){const h=Math.floor(m/60),mm=m%60;return`${String(h).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;}
+
+const GC = "#4f8ef7"; const RC = "#f79a4f";
+
+// ── AUSENTISMO ────────────────────────────────────────────────
+bar("c_sal_cmp", MESES, [
+  {label:"Glucovil",data:["marzo","abril","mayo"].map(m=>G.sal[m]),backgroundColor:GC+"bb",borderColor:GC,borderWidth:1.5,borderRadius:4},
+  {label:"Ramallo", data:["marzo","abril","mayo"].map(m=>R.sal[m]),backgroundColor:RC+"bb",borderColor:RC,borderWidth:1.5,borderRadius:4},
+]);
+new Chart("c_sal_pie",{type:"doughnut",
+  data:{labels:["Glucovil","Ramallo"],datasets:[{data:[12,0],backgroundColor:[GC,RC],borderColor:"#1a1d27",borderWidth:3}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#8890aa",font:{size:10}}}}}
+});
+bar("c_vac_cmp", MESES, [
+  {label:"Glucovil",data:["marzo","abril","mayo"].map(m=>G.vac[m]),backgroundColor:GC+"bb",borderColor:GC,borderWidth:1.5,borderRadius:4},
+  {label:"Ramallo", data:["marzo","abril","mayo"].map(m=>R.vac[m]),backgroundColor:RC+"bb",borderColor:RC,borderWidth:1.5,borderRadius:4},
+]);
+
+// ── PUNTUALIDAD ───────────────────────────────────────────────
+bar("c_tard_cmp", MESES, [
+  {label:"Glucovil (total)",data:["marzo","abril","mayo"].map(m=>G.tard[m]),backgroundColor:GC+"bb",borderColor:GC,borderWidth:1.5,borderRadius:4},
+  {label:"Ramallo (total)", data:["marzo","abril","mayo"].map(m=>R.tard[m]),backgroundColor:RC+"bb",borderColor:RC,borderWidth:1.5,borderRadius:4},
+]);
+new Chart("c_entrada_cmp",{type:"bar",data:{labels:MESES,datasets:[
+  {label:"Glucovil",data:["marzo","abril","mayo"].map(m=>G.avgEnt[m]),backgroundColor:GC+"bb",borderRadius:4},
+  {label:"Ramallo", data:["marzo","abril","mayo"].map(m=>R.avgEnt[m]),backgroundColor:RC+"bb",borderRadius:4},
+]},options:{...gc,scales:{x:{...gc.scales.x},y:{...gc.scales.y,min:450,max:530,ticks:{color:"#8890aa",callback:v=>hm(v)}}}}});
+bar("c_tard_emp_cmp", MESES, [
+  {label:"Glucovil (por empleado)",data:G_tpm,backgroundColor:GC+"bb",borderColor:GC,borderWidth:1.5,borderRadius:4},
+  {label:"Ramallo (por empleado)", data:R_tpm,backgroundColor:RC+"bb",borderColor:RC,borderWidth:1.5,borderRadius:4},
+]);
+bar("c_pct_tard_cmp", MESES, [
+  {label:"Glucovil % días con tardanza",data:G_pct,backgroundColor:GC+"bb",borderColor:GC,borderWidth:1.5,borderRadius:4},
+  {label:"Ramallo % días con tardanza", data:R_pct,backgroundColor:RC+"bb",borderColor:RC,borderWidth:1.5,borderRadius:4},
+],false,{max:100,ticks:{color:"#8890aa",callback:v=>v+"%"}});
+
+// ── HORAS ─────────────────────────────────────────────────────
+bar("c_horas_cmp", MESES, [
+  {label:"Glucovil (prom/emp)",data:G_hpm,backgroundColor:GC+"bb",borderColor:GC,borderWidth:1.5,borderRadius:4},
+  {label:"Ramallo (prom/emp)", data:R_hpm,backgroundColor:RC+"bb",borderColor:RC,borderWidth:1.5,borderRadius:4},
+]);
+bar("c_horas_total", ["Glucovil","Ramallo"], [{
+  label:"Horas totales trimestre",
+  data:[1712,984],
+  backgroundColor:[GC+"bb",RC+"bb"],borderRadius:6
+}]);
+bar("c_horas_emp", ["Glucovil","Ramallo"], [{
+  label:"Horas por empleado trimestre",
+  data:[+(1712/4).toFixed(1), +(984/2).toFixed(1)],
+  backgroundColor:[GC+"bb",RC+"bb"],borderRadius:6
+}]);
+
+// ── EVOLUCIÓN ─────────────────────────────────────────────────
+line("c_evo_tard", MESES, [
+  {label:"Glucovil (por emp)",data:G_tpm,borderColor:GC,backgroundColor:GC+"22",fill:true,pointRadius:5},
+  {label:"Ramallo (por emp)", data:R_tpm,borderColor:RC,backgroundColor:RC+"22",fill:true,pointRadius:5},
+]);
+line("c_evo_sal", MESES, [
+  {label:"Glucovil",data:["marzo","abril","mayo"].map(m=>G.sal[m]),borderColor:GC,backgroundColor:GC+"22",fill:true,pointRadius:5},
+  {label:"Ramallo", data:["marzo","abril","mayo"].map(m=>R.sal[m]),borderColor:RC,backgroundColor:RC+"22",fill:true,pointRadius:5},
+]);
+line("c_evo_horas", MESES, [
+  {label:"Glucovil (prom/emp)",data:G_hpm,borderColor:GC,backgroundColor:GC+"22",fill:true,pointRadius:5},
+  {label:"Ramallo (prom/emp)", data:R_hpm,borderColor:RC,backgroundColor:RC+"22",fill:true,pointRadius:5},
+]);
+
+// ── TABS ──────────────────────────────────────────────────────
+window.showTab=(id,el)=>{
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  el.classList.add("active");
+};
+</script>
+</body>
+</html>
